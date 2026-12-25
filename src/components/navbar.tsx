@@ -1,25 +1,61 @@
 "use client";
 
-import { Menu, User, X } from "lucide-react";
+import { LogOut, Menu, User, X } from "lucide-react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { authClient } from "@/lib/auth-client";
 import { cn } from "@/lib/utils";
 
 const navLinks = [
   { label: "Home", href: "/", active: true },
-  { label: "Add Destinations", href: "/add-destination", active: false },
-  { label: "My Bookings", href: "#bookings", active: false },
   { label: "All Destinations", href: "/all-destination", active: false },
+  { label: "Add Destinations", href: "/add-destination", active: false },
+  { label: "My Bookings", href: "/my-booking", active: false },
 ];
 
-const accountLinks = [
-  { label: "Profile", href: "#profile", icon: true },
-  { label: "Login", href: "#login", icon: false },
-  { label: "Sign Up", href: "#signup", icon: false },
+const guestAccountLinks = [
+  { label: "Login", href: "/login" },
+  { label: "Sign Up", href: "/signUp" },
 ];
+
+type SessionUser = { name: string; image?: string | null };
+
+function UserAvatar({ user }: { user: SessionUser }) {
+  const initials = user.name
+    ?.split(" ")
+    .map((part) => part[0])
+    .filter(Boolean)
+    .slice(0, 2)
+    .join("")
+    .toUpperCase();
+
+  return (
+    <Avatar size="sm" className="size-6">
+      {user.image && (
+        <AvatarImage src={user.image} alt={user.name ?? "Profile"} />
+      )}
+      <AvatarFallback>
+        {initials ? initials : <User className="size-3.5" strokeWidth={2} />}
+      </AvatarFallback>
+    </Avatar>
+  );
+}
 
 export default function Navbar() {
   const [open, setOpen] = useState(false);
+  const router = useRouter();
+
+  const { data: session, isPending } = authClient.useSession();
+  const user = session?.user;
+
+  const handleSignOut = async () => {
+    await authClient.signOut();
+    setOpen(false);
+    router.push("/");
+    router.refresh();
+  };
 
   return (
     <header className="sticky top-0 z-40 bg-white">
@@ -61,17 +97,44 @@ export default function Navbar() {
         </Link>
 
         <ul className="hidden items-center justify-self-end gap-6 text-[13px] font-semibold text-neutral-900 md:flex lg:gap-8">
-          {accountLinks.map((link) => (
-            <li key={link.label}>
-              <Link
-                href={link.href}
-                className="inline-flex items-center gap-1.5 transition-colors hover:text-[#0098b8]"
-              >
-                {link.icon && <User className="size-4" strokeWidth={2} />}
-                {link.label}
-              </Link>
+          {isPending ? (
+            <li aria-hidden="true">
+              <span className="block size-8 animate-pulse rounded-full bg-neutral-200" />
             </li>
-          ))}
+          ) : user ? (
+            <>
+              <li>
+                <Link
+                  href="#profile"
+                  className="inline-flex items-center gap-1.5 transition-colors hover:text-[#0098b8]"
+                >
+                  <UserAvatar user={user} />
+                  Profile
+                </Link>
+              </li>
+              <li>
+                <button
+                  type="button"
+                  onClick={handleSignOut}
+                  className="inline-flex cursor-pointer items-center gap-1.5 transition-colors hover:text-[#0098b8]"
+                >
+                  <LogOut className="size-4" strokeWidth={2} />
+                  Logout
+                </button>
+              </li>
+            </>
+          ) : (
+            guestAccountLinks.map((link) => (
+              <li key={link.label}>
+                <Link
+                  href={link.href}
+                  className="inline-flex items-center gap-1.5 transition-colors hover:text-[#0098b8]"
+                >
+                  {link.label}
+                </Link>
+              </li>
+            ))
+          )}
         </ul>
         <span className="md:hidden" />
       </nav>
@@ -79,23 +142,57 @@ export default function Navbar() {
       {open && (
         <div className="border-t border-neutral-200 bg-white px-4 py-3 md:hidden">
           <ul className="flex flex-col gap-1 text-sm font-semibold text-neutral-900">
-            {[...navLinks, ...accountLinks].map((link) => (
+            {navLinks.map((link) => (
               <li key={link.label}>
                 <Link
                   href={link.href}
                   onClick={() => setOpen(false)}
                   className={cn(
                     "flex items-center gap-1.5 rounded px-2 py-2 hover:bg-neutral-100",
-                    "active" in link && link.active && "text-[#0098b8]",
+                    link.active && "text-[#0098b8]",
                   )}
                 >
-                  {"icon" in link && link.icon && (
-                    <User className="size-4" strokeWidth={2} />
-                  )}
                   {link.label}
                 </Link>
               </li>
             ))}
+            {!isPending &&
+              (user ? (
+                <>
+                  <li>
+                    <Link
+                      href="#profile"
+                      onClick={() => setOpen(false)}
+                      className="flex items-center gap-1.5 rounded px-2 py-2 hover:bg-neutral-100"
+                    >
+                      <UserAvatar user={user} />
+                      Profile
+                    </Link>
+                  </li>
+                  <li>
+                    <button
+                      type="button"
+                      onClick={handleSignOut}
+                      className="flex w-full cursor-pointer items-center gap-1.5 rounded px-2 py-2 text-left hover:bg-neutral-100"
+                    >
+                      <LogOut className="size-4" strokeWidth={2} />
+                      Logout
+                    </button>
+                  </li>
+                </>
+              ) : (
+                guestAccountLinks.map((link) => (
+                  <li key={link.label}>
+                    <Link
+                      href={link.href}
+                      onClick={() => setOpen(false)}
+                      className="flex items-center gap-1.5 rounded px-2 py-2 hover:bg-neutral-100"
+                    >
+                      {link.label}
+                    </Link>
+                  </li>
+                ))
+              ))}
           </ul>
         </div>
       )}

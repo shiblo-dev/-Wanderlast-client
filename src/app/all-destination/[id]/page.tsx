@@ -166,12 +166,9 @@ function DestinationDetails({ destination }: { destination: Destination }) {
           <p className="text-[11px] text-neutral-400">per person</p>
 
           <div className="mt-5 flex h-11 items-center justify-between bg-neutral-100 px-3 text-sm text-neutral-700">
-            {destination.departureDate
-              ? formatDate(destination.departureDate)
-              : "Flexible dates"}
-            <CalendarDays
-              aria-hidden="true"
-              className="size-4 text-neutral-400"
+            <input
+              type="date"
+              className="bg-transparent text-sm text-neutral-700 placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-[#0098b8]"
             />
           </div>
 

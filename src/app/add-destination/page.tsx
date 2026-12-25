@@ -22,6 +22,7 @@ import {
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { toast, Toast } from "@/components/ui/toast";
+import { getTokenFromClient } from "@/lib/getTokenFromClient";
 
 const categories = [
   "Beach",
@@ -162,6 +163,7 @@ export default function AddDestinationPage() {
     console.log("Submitting new travel package:", newPackage);
     setSubmittedPackage(newPackage.destinationName);
     setValues(initialValues);
+    const token = await getTokenFromClient();
     const res = await fetch(`http://localhost:5000/add-destination`, {
       method: "POST",
       headers: {

@@ -216,16 +216,18 @@ export default function ExploreDestinationsClient({
                   </p>
 
                   <div className="mt-3 border-t border-neutral-200 pt-2.5">
-                    <Link
-                      href={`/all-destination/${destination.id}`}
-                      className="inline-flex items-center gap-1 text-[10px] font-semibold tracking-wide text-[#0098b8] uppercase transition-colors hover:text-[#0083a0] hover:underline hover:underline-offset-4"
-                    >
-                      Book Now
-                      <ArrowUpRight
-                        aria-hidden="true"
-                        className="size-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                      />
-                    </Link>
+                    <div>
+                      <Link
+                        href={`/all-destination/${destination.id}`}
+                        className="inline-flex items-center gap-1 text-[10px] font-semibold tracking-wide text-[#0098b8] uppercase transition-colors hover:text-[#0083a0] hover:underline hover:underline-offset-4"
+                      >
+                        Book Now
+                        <ArrowUpRight
+                          aria-hidden="true"
+                          className="size-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                        />
+                      </Link>
+                    </div>
                   </div>
                 </div>
               </article>
