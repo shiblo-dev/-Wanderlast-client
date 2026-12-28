@@ -159,7 +159,7 @@ export default function ExploreDestinationsClient({
             </h3>
             <p className="mt-2 text-sm text-neutral-500">
               {error} Make sure the backend is running at{" "}
-              <code>http://localhost:5000/destination</code>.
+              <code>https://wanderlast-server-lemon.vercel.app/destination</code>.
             </p>
             <button
               type="button"
